@@ -138,6 +138,9 @@ mod tests {
             &[directory.path()],
         )
         .unwrap_err();
-        assert!(error.to_string().contains("fixture.Record.count"));
+        assert_eq!(
+            error.to_string(),
+            "expected a string outside a oneof: fixture.Record.count"
+        );
     }
 }
