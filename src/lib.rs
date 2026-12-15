@@ -95,8 +95,10 @@ use prost_types::{
     DescriptorProto, FieldDescriptorProto, FileDescriptorProto, FileDescriptorSet,
 };
 
+mod string_adapters;
 #[cfg(feature = "validate")]
 pub(crate) mod vercheck;
+pub use string_adapters::StringAdapter;
 
 /// A service generator that creates web endpoints for gRPC services using Axum.
 ///
@@ -161,6 +163,8 @@ pub struct BridgeGenerator {
 
     /// Path where file descriptor set should be written (for tonic_reflection support)
     descriptor_set_path: Option<std::path::PathBuf>,
+
+    string_adapters: Vec<(String, StringAdapter)>,
 }
 
 impl BridgeGenerator {
@@ -174,7 +178,7 @@ impl BridgeGenerator {
     ///
     /// ```rust
     /// use g2h::BridgeGenerator;
-    /// let service_generator = BridgeGenerator::new(tonic_build::configure().service_generator());
+    /// let service_generator = BridgeGenerator::new(tonic_prost_build::configure().service_generator());
     /// ```
     ///
     pub fn new(inner: Box<dyn ServiceGenerator>) -> Self {
@@ -193,6 +197,7 @@ impl BridgeGenerator {
             enable_string_enums: false,
             file_descriptor_set: None,
             descriptor_set_path: None,
+            string_adapters: Vec::new(),
         }
     }
 
@@ -240,6 +245,9 @@ impl BridgeGenerator {
         protos: &[impl AsRef<std::path::Path>],
         includes: &[impl AsRef<std::path::Path>],
     ) -> Result<(), Box<dyn std::error::Error>> {
+        if !self.string_adapters.is_empty() {
+            return self.compile_protos_with_config(prost_build::Config::new(), protos, includes);
+        }
         let file_descriptor_set = if self.enable_string_enums || self.descriptor_set_path.is_some()
         {
             Some(prost_build::Config::new().load_fds(protos, includes)?)
@@ -388,6 +396,8 @@ impl BridgeGenerator {
         protos: &[impl AsRef<std::path::Path>],
         includes: &[impl AsRef<std::path::Path>],
     ) -> Result<(), Box<dyn std::error::Error>> {
+        string_adapters::register(&self.string_adapters, &mut config, protos, includes)?;
+
         // Load file descriptor set if needed for string enums or descriptor set writing
         let file_descriptor_set = if self.enable_string_enums || self.descriptor_set_path.is_some()
         {
@@ -451,6 +461,21 @@ impl BridgeGenerator {
     }
 
     ///
+    /// Generate a companion `<Message>Typed` model for messages with strings
+    /// selected by a boolean Protobuf field option.
+    ///
+    /// Add `g2h-derive` to the generated code's dependencies. Handlers may convert
+    /// between the models with `From`. Tonic and Axum keep the original wire
+    /// message signatures so the conversion is opt-in at the handler boundary.
+    pub fn with_string_adapter(
+        mut self,
+        option: impl Into<String>,
+        adapter: StringAdapter,
+    ) -> Self {
+        self.string_adapters.push((option.into(), adapter));
+        self
+    }
+
     /// Creates a new `BridgeGenerator` instance with the default Tonic service generator.
     ///
     /// It's a shorthand for `BridgeGenerator::new(tonic_build::configure().service_generator())`.

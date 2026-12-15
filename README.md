@@ -131,3 +131,17 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 Built by Human, Documented by LLM.
 
 </div>
+
+
+### Typed string models
+
+`BridgeGenerator::with_string_adapter` gives an annotated message a companion
+`MessageTyped` struct and `From` conversions in both directions. The original
+Prost type remains the wire model. A handler opts into the typed model by
+converting the decoded request before passing it into application code.
+
+The adapter is registered once by the fully qualified name of a boolean
+`google.protobuf.FieldOptions` extension. Supply the Rust type and paths to
+two consuming functions that convert between it and `String`. Add
+`g2h-derive` alongside the generated code's normal dependencies.
+Singular, optional, and repeated strings can use the same adapter.

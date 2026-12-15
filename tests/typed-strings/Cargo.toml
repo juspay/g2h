@@ -1,0 +1,13 @@
+[package]
+name = "g2h-typed-strings-test"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+g2h-derive = { path = "../../derive" }
+prost = "0.14"
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+g2h = { path = "../.." }

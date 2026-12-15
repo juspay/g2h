@@ -116,10 +116,31 @@ dependencies = [
  "proc-macro2",
  "prost",
  "prost-build",
+ "prost-reflect",
  "prost-types",
  "quote",
+ "tempfile",
  "thiserror",
  "tonic-prost-build",
+]
+
+[[package]]
+name = "g2h-derive"
+version = "0.5.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
+name = "g2h-typed-strings-test"
+version = "0.0.0"
+dependencies = [
+ "g2h",
+ "g2h-derive",
+ "prost",
+ "serde",
 ]
 
 [[package]]
@@ -282,6 +303,16 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn",
+]
+
+[[package]]
+name = "prost-reflect"
+version = "0.16.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "01b80ea363c31af2de2b92e3c07ed1156628f7838c4afb4df75ee78a37fedbd1"
+dependencies = [
+ "prost",
+ "prost-types",
 ]
 
 [[package]]

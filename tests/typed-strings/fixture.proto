@@ -1,0 +1,18 @@
+syntax = "proto3";
+package fixture;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  bool typed = 50001;
+}
+
+message Record {
+  optional string label = 1 [(typed) = true];
+  repeated string tags = 2 [(typed) = true];
+  int32 count = 3;
+}
+
+message Location {
+  string street = 1 [(typed) = true];
+}
