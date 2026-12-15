@@ -2,7 +2,7 @@
 name = "g2h-derive"
 version = "0.5.0"
 edition = "2021"
-license-file = "../LICENSE"
+license = "MIT"
 description = "Derive helpers for g2h typed message models"
 repository = "https://github.com/juspay/g2h"
 
